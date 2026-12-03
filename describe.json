@@ -1,0 +1,266 @@
+{
+  "tools": [
+    {
+      "name": "workspace_read",
+      "description": "Read a UTF-8 file at any path the OS account can access. Pass nextOffset and version to read the next page; nonzero offset requires version.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 262144
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "tags": [
+        "read"
+      ]
+    },
+    {
+      "name": "workspace_create",
+      "description": "Create a new UTF-8 file at any path the OS account can access. Fails if the file already exists.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "tags": [
+        "write"
+      ]
+    },
+    {
+      "name": "workspace_edit",
+      "description": "Edit a previously read file version at any path the OS account can access. Use oldString/newString for one change, or edits for multiple unique, non-overlapping replacements in one atomic write.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "oldString": {
+            "type": "string"
+          },
+          "newString": {
+            "type": "string"
+          },
+          "edits": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "oldString": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "newString": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "oldString",
+                "newString"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "path",
+          "version"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "oldString",
+              "newString"
+            ],
+            "not": {
+              "required": [
+                "edits"
+              ]
+            }
+          },
+          {
+            "required": [
+              "edits"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "oldString"
+                  ]
+                },
+                {
+                  "required": [
+                    "newString"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "tags": [
+        "write"
+      ]
+    },
+    {
+      "name": "workspace_search",
+      "description": "Find a literal string in UTF-8 files in a directory at any path the OS account can access. Use nextCursor to continue.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "tags": [
+        "read"
+      ]
+    },
+    {
+      "name": "workspace_run",
+      "description": "Run a command as the OS account. Pass script (the host shell) or command + args array. Waits up to waitMs (default 60000); unfinished runs return a job ID and wake the session on completion—end the turn instead of polling.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cwd": {
+            "type": "string"
+          },
+          "waitMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600000
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 2147483647
+          }
+        },
+        "additionalProperties": false
+      },
+      "tags": [
+        "act"
+      ]
+    },
+    {
+      "name": "workspace_job",
+      "description": "List, read or cancel background commands. Read reports observed stdout and stderr byte counts. Follow the running receipt for completion.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "read",
+              "cancel"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "sinceOutputBytes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "On read, pass this job’s previous outputBytes to get the additional bytes observed since that receipt."
+          }
+        }
+      },
+      "tags": [
+        "act"
+      ]
+    },
+    {
+      "name": "workspace_download",
+      "description": "Download an allowlisted HTTP(S) URL into a new workspace file. Limit 8388608 bytes, 30000 ms and 3 redirects.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "tags": [
+        "act",
+        "write"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "type": "workspace.job",
+      "trigger": "flush",
+      "description": {
+        "zh": "后台命令已结束，按作业 ID 读取结果。",
+        "en": "A background command ended. Read its result by job ID."
+      }
+    }
+  ]
+}
