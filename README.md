@@ -83,3 +83,8 @@ pnpm add cortico-world-workspace
 
 当通过手机端（iOS / Android）或其他远端聊天入口与 Bot 对话时，所有文件操作与命令都在**运行本 World 的宿主电脑**上执行；建议操作重要文件时始终使用绝对路径。
 
+---
+
+## 开源许可
+
+本项目遵循 **GNU Affero General Public License v3.0 or later（AGPL-3.0-or-later）** 开源，详见 [LICENSE](LICENSE)。

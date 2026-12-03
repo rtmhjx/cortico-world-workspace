@@ -50,7 +50,8 @@
     "skills",
     "describe.json",
     "npm-shrinkwrap.json",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "prepack": "node scripts/describe.mjs",
@@ -84,5 +85,6 @@
     "@standard-schema/spec": "1.1.0",
     "koffi": "3.3.8",
     "zod": "4.6.7"
-  }
+  },
+  "license": "AGPL-3.0-or-later"
 }
